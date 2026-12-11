@@ -28,6 +28,8 @@ Each skill is a separate plugin with its own version.
 
 Updates: `/plugin marketplace update dessite-skills`.
 
+Use one method per machine. A skill installed both ways loads twice in Claude Code.
+
 ## Dependencies
 
 Neither install method pulls these in.
