@@ -1,0 +1,12 @@
+{
+  "name": "dessite",
+  "owner": { "name": "dessite" },
+  "plugins": [
+    {
+      "name": "orca-sdd-flow",
+      "source": "./",
+      "description": "Coordinate multi-task software projects through Orca workers (Codex, Antigravity, Claude) with Superpowers subagent-driven development.",
+      "version": "0.1.0"
+    }
+  ]
+}

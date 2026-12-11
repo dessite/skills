@@ -1,0 +1,8 @@
+{
+  "name": "orca-sdd-flow",
+  "version": "0.1.0",
+  "description": "Coordinate multi-task software projects through Orca workers (Codex, Antigravity, Claude) with Superpowers subagent-driven development.",
+  "author": { "name": "dessite", "url": "https://github.com/dessite" },
+  "repository": "https://github.com/dessite/orca-sdd-flow",
+  "keywords": ["orca", "orchestration", "superpowers", "sdd", "skills"]
+}
