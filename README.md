@@ -5,7 +5,7 @@ My agent skills for Claude Code, Codex, Antigravity and other agents that read
 
 | Skill | What it does |
 |---|---|
-| [orca-sdd-flow](skills/orca-sdd-flow/SKILL.md) | Coordinate or resume a multi-task project through [Orca](https://github.com/stablyai/orca) workers (Codex, Antigravity, Claude): research, spec/plan review, Superpowers subagent-driven execution, fix loops, final review, usage-limit handling. |
+| [orca-sdd-flow](skills/orca-sdd-flow/README.md) | Coordinate or resume a multi-task project through [Orca](https://github.com/stablyai/orca) workers (Codex, Antigravity, Claude): research, spec/plan review, Superpowers subagent-driven execution, fix loops, final review, usage-limit handling. |
 
 ## Install
 
@@ -32,22 +32,11 @@ Use one method per machine. A skill installed both ways loads twice in Claude Co
 
 ## Dependencies
 
-Neither install method pulls these in.
-
-### orca-sdd-flow
-
-- **Orca** ([orca.dev](https://orca.dev)) with the `orca` CLI on `PATH`.
-- **Orca skills** `orca-cli` and `orchestration`:
-  ```sh
-  npx skills add stablyai/orca -g -s orca-cli -s orchestration
-  ```
-- **Superpowers** ([obra/superpowers](https://github.com/obra/superpowers)):
-  - Claude Code: `/plugin install superpowers@claude-plugins-official`
-  - other agents: `npx skills add obra/superpowers -g`
+Neither install method pulls in a skill's dependencies. Each skill's README lists them.
 
 ## Adding a skill
 
-1. `skills/<name>/SKILL.md` (+ optional `references/`, `scripts/`).
+1. `skills/<name>/SKILL.md` and `README.md` (dependencies, install) (+ optional `references/`, `scripts/`).
 2. Add a plugin entry to `.claude-plugin/marketplace.json`:
    `"source": "./", "strict": false, "skills": ["./skills/<name>"]`.
 3. Add a row to the table above.
