@@ -28,13 +28,15 @@ Each skill is a separate plugin with its own version.
 
 Updates: `/plugin marketplace update dessite-skills`.
 
+Use one method per machine. A skill installed both ways loads twice in Claude Code.
+
 ## Dependencies
 
 Neither install method pulls these in.
 
 ### orca-sdd-flow
 
-- **Orca** with the `orca` CLI on `PATH`.
+- **Orca** ([orca.dev](https://orca.dev)) with the `orca` CLI on `PATH`.
 - **Orca skills** `orca-cli` and `orchestration`:
   ```sh
   npx skills add stablyai/orca -g -s orca-cli -s orchestration
