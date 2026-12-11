@@ -12,7 +12,10 @@ The coordinator decides, writes the spec and plan, keeps the ledger and adjudica
 1. **Superpowers.** Use these skills directly: `brainstorming`, `writing-plans`, `subagent-driven-development`, and that last skill's scripts `sdd-workspace`, `task-brief` and `review-package` (run them with `bash <path>`).
 2. **Orca.** Load the `orchestration` and `orca-cli` skills, then the version-matched guide with `orca skills get orchestration`. Use the executable those skills resolve. If your own sandbox blocks it, follow your agent's permission flow.
 
-If either is missing, STOP and tell the user what is missing. Do not improvise a replacement process. Wherever Superpowers says "dispatch a subagent", read "start an Orca worker".
+If either is missing, STOP, tell the user what is missing and give them the install steps below. Do not improvise a replacement process.
+- Orca app and `orca` CLI: https://orca.dev
+- Orca skills: `npx skills add stablyai/orca -g -s orca-cli -s orchestration`
+- Superpowers: in Claude Code `/plugin install superpowers@claude-plugins-official`; in other agents `npx skills add obra/superpowers -g` Wherever Superpowers says "dispatch a subagent", read "start an Orca worker".
 
 ## Project skills
 At the start of each project, list the repository's own skills (`.claude/skills/`, `.agents/skills/`, and any skills directory the repo's AGENTS.md or CLAUDE.md names) and read each one's description. Every dispatch fills the template's "Project skills to load first" line with the skills that fit its task, as absolute paths. Reviewers check the diff against those skills' rules. Record the task-to-skills mapping in the ledger.
