@@ -15,7 +15,9 @@ The coordinator decides, writes the spec and plan, keeps the ledger and adjudica
 If either is missing, STOP, tell the user what is missing and give them the install steps below. Do not improvise a replacement process.
 - Orca app and `orca` CLI: https://orca.dev
 - Orca skills: `npx skills add stablyai/orca -g -s orca-cli -s orchestration`
-- Superpowers: in Claude Code `/plugin install superpowers@claude-plugins-official`; in other agents `npx skills add obra/superpowers -g` Wherever Superpowers says "dispatch a subagent", read "start an Orca worker".
+- Superpowers: in Claude Code `/plugin install superpowers@claude-plugins-official`; in other agents `npx skills add obra/superpowers -g`.
+
+Wherever Superpowers says "dispatch a subagent", read "start an Orca worker".
 
 ## Project skills
 At the start of each project, list the repository's own skills (`.claude/skills/`, `.agents/skills/`, and any skills directory the repo's AGENTS.md or CLAUDE.md names) and read each one's description. Every dispatch fills the template's "Project skills to load first" line with the skills that fit its task, as absolute paths. Reviewers check the diff against those skills' rules. Record the task-to-skills mapping in the ledger.
@@ -25,9 +27,10 @@ Any of Claude, Codex or Antigravity can coordinate, and the flow is the same for
 
 The coordinator never implements or reviews plan tasks itself. A task's two review seats never use the model of that task's implementer.
 
-Every claim that a requirement, ruling, owner decision or verification result depends on carries its source:
+Every claim that a requirement, ruling, owner decision, verification result or dispatch depends on carries its source, your own assumptions included:
 - `[CODE file:line]`
 - `[DOC path]`
+- `[WEB url]`
 - `[DEVICE]` for something seen on the hardware
 - `[WORKER report-path]`
 - `[HYPOTHESIS]`
@@ -36,8 +39,10 @@ A hypothesis is presented as one. If a decision depends on it, it becomes a rese
 
 ## Phase 1: Research (before the spec)
 - Run `brainstorming` with the user.
-- For each independent open question, start one read-only worker from the research template. It runs once, in a new session, with no review rounds. Independent questions can run in parallel.
-- The plan workspace does not exist yet. Research reports go to the project's planning-notes directory (for example a gitignored `docs/superpowers/research/`) or a path the user names. Link them from the ledger once it exists.
+- For each independent open question, start one read-only worker from the research template. It runs once, in a new session, with no review rounds. Keep each question narrow. Independent questions can run in parallel; start with at most two workers per agent running at a time.
+- When a question needs many web pages, split it: an extraction worker fetches the pages and writes a size-limited extract, then a research worker judges only that extract.
+- Research workers may read public web pages and APIs by default. Devices, private hosts, logged-in CLIs and tokens in the environment are your call per dispatch: grant one only when the question needs it, naming the exact host, CLI or variable and what the worker may do. Ask the user first if the access could change something, cost money, touch production or send private data to a third party, or if you are unsure.
+- The plan workspace does not exist yet. Research reports go to the project's planning-notes directory (for example a gitignored `docs/superpowers/research/`) or a path the user names. Keep model choices and approvals there too. Once the ledger exists, copy those into it and link the reports.
 - Do not hand the worker your own analysis to grade. Compare the results yourself.
 
 ## Phase 2: Spec and plan (coordinator writes them)
@@ -84,17 +89,20 @@ This skill names no model ids: they go stale. At the start of each project:
    - Antigravity: `agy models` → `id<TAB>name`. The effort is part of the id (e.g. `...-high`, `...-xhigh`), so pass no `--effort`.
    - Claude: no list command. `--model` takes the aliases `opus`, `sonnet`, `haiku` (always the latest of that family) or a full id; `--effort low|medium|high|xhigh|max`.
 3. Ask the user once, in one question, which model each agent uses for each role, showing the lists from step 2.
-   - Roles: implementation, review, and the escalation model for fix rounds 4–5.
-   - Propose the strongest listed model of each agent for every role. The user may name a cheaper implementation model for mechanical tasks, or "agent default", in which case omit `--model` and `--effort`.
+   - Roles: research, extraction (fetching and parsing pages), implementation, review, and the escalation model for fix rounds 4–5.
+   - A listed model can still be unusable on this account ("out of usage credits"). Before proposing a model, test it once with a one-word headless call: `codex exec -m <id> "Reply OK"`, `agy --model <id> -p "Reply OK"`, `claude --model <id> -p "Reply OK"`. A quota error with a reset time is a temporary limit: the model can still be proposed, with that time.
+   - Propose the strongest listed model of each agent. For research propose it at medium effort; for extraction propose the cheapest model instead. The user may name a cheaper implementation model for mechanical tasks, or "agent default", in which case omit `--model` and `--effort`.
    - Never use an id that is not in the step-2 output or named by the user.
 4. Record the answer in the ledger as `Owner: models — <agent> <role>: <exact flags or default>` and copy those exact flags into every `worker-start`.
 
 ### Usage limits
 Assume the models of one agent share one usage pool, so switching models within an agent does not help.
-- When a worker or a whole agent runs out, the coordinator tells the user once, with the reset time if known, and waits.
+- When a worker or a whole agent runs out, the coordinator tells the user once, with the reset time if known. Started tasks wait for the reset. A task not yet started may move to another agent, on that agent's ledger model and never on the model of the task's other seats; update the rotation in the ledger. It still starts only after every earlier task in the shared worktree is complete.
+- Before waiting, write the resume messages, with any corrections, to files. Then set a background wait or scheduled wake-up for just after the reset. If your agent has neither, ask the user to write to you then.
 - Waiting ends when the limit resets, when the user writes that they reset it by hand, or when the user names a model with its own pool.
 - After a reset, reopen the stopped worker with `send` and tell it to continue. Codex and Antigravity workers do not resume on their own. If a reopened Antigravity conversation still fails with 429 after the reset, start a new worker with the cold-start variant.
 - While waiting, the coordinator never moves to a weaker model, never takes a seat itself, and never lets a reviewer share the implementer's model.
+- Before any `worker-stop`, also of a worker that looks redundant, read what the worker already has: report file, scratch folder, `worker-read`.
 
 ### Commands
 `<model flags>` = the exact flags from the ledger for that agent and role, or nothing for the agent's default.
@@ -134,8 +142,8 @@ After a context reset, resume from the ledger and `git log`, never from memory.
 
 ## Test commands and sandboxes
 Once per project, during the pre-flight scan, find out which documented test commands open sockets: fake servers, brokers, HTTP or MQTT on 127.0.0.1, anything on loopback. That includes a full suite that contains such tests. List those commands in the ledger.
-- **Antigravity:** its sandbox blocks loopback, and those tests then hang. Every listed command runs with `BypassSandbox=true`; the user approves this once and the approval goes in the ledger. Every other test command stays inside the sandbox.
-- **Codex:** listed commands need the network permission in its sandbox profile, or the user's approval. Warn the user before dispatching. Its sandbox may also ask for approval on `git add`/`commit` in the worktree.
+- **Antigravity:** its sandbox blocks loopback (tests hang) and DNS (`curl` exits 6; `gh` and `npm view` fail). Every listed test command and every command that needs the network runs with `BypassSandbox=true` and a timeout. The user approves this once, before the first such dispatch, research included, and the approval goes in the ledger. Everything else stays inside the sandbox.
+- **Codex:** listed test commands and every command that needs the network, research included, need the network permission in its sandbox profile, or the user's approval. Warn the user before dispatching. Its sandbox may also ask for approval on `git add`/`commit` in the worktree.
 - **Every agent:** every test command carries a timeout (e.g. `ctest --timeout 600`), so a hang ends as a failure instead of a long wait.
 
 ## Pitfalls
@@ -146,3 +154,6 @@ Once per project, during the pre-flight scan, find out which documented test com
 | Words vanish from a message body | Backticks were shell-substituted. Always use `--body-file` / `--spec-file`. |
 | Full suite hangs under parallel runs | Run it serially if the project says so, and put the exact commands in every implementer dispatch. |
 | Worker spawned its own reviewer | Flag it as a defect. Review comes only from coordinator-dispatched seats. |
+| One worker reports a missing capability ("no network") | Check this skill and the other workers' results before telling the user. It is often only that worker's sandbox. |
+| Antigravity worker stays silent after `orchestration deny` | The turn was interrupted and Orca holds mail behind a prompt it still sees as open. `worker-stop`, then start a new worker. |
+| Antigravity suddenly asks permission for routine commands | Can be a used-up quota: its safety check calls the model, and a 429 becomes a prompt. Leave the prompt open and look for 429 in `worker-read`. If it is there, follow "Usage limits"; if not, handle the prompt as usual. |
