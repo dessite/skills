@@ -114,7 +114,7 @@ orca orchestration reply --id <msg_id> --body-file <file> --json             # a
 ```
 
 ### What each worker receives
-Build every dispatch from the template for its role and agent in `references/templates.md`, never by copying another agent's dispatch. Never give a worker the whole plan or your session history. Tell implementers to use Superpowers TDD and verification, and fix workers to use receiving-code-review.
+Build every dispatch from the template for its role and agent in `references/templates.md`, never by copying another agent's dispatch. Never give a worker the whole plan or your session history. Every `send` that assigns work names the worker's original dispatch file and says to read it first if the earlier context is gone: reopening can start the worker fresh. Tell implementers to use Superpowers TDD and verification, and fix workers to use receiving-code-review.
 
 ### Fix loop
 - Rounds 1–3 go by `send` to the same implementer, which keeps its full context. The fix file quotes the findings verbatim and gives your binding ruling.
@@ -156,5 +156,4 @@ Once per project, during the pre-flight scan, find out which documented test com
 | Worker spawned its own reviewer | Flag it as a defect. Review comes only from coordinator-dispatched seats. |
 | One worker reports a missing capability ("no network") | Check this skill and the other workers' results before telling the user. It is often only that worker's sandbox. |
 | Antigravity worker stays silent after `orchestration deny` | Check `worker-show`. If it still reports an open prompt, mail is held behind it: `worker-stop`, confirm the worker has stopped, then start a new one and say in its dispatch what was denied. |
-| Antigravity suddenly asks permission for routine commands | Can be a used-up quota: its safety check calls the model, and a 429 becomes a prompt. Leave the prompt open and look for 429 in `worker-read`. If it is there, follow "Usage limits" and get the prompt answered after the reset, before you `send`; if not, handle the prompt as usual. |
-| `send` receipt says `started_fresh` | The worker lost its earlier context. Send it the original dispatch path and, for a fix round, the cold-start lines. |
+| Antigravity suddenly asks permission for routine commands | Can be a used-up quota: its safety check calls the model, and a 429 becomes a prompt. Leave the prompt open and look in `worker-read` for a model-quota error (429, "quota reached"), not a 429 from a web page. If it is there, follow "Usage limits" and get the prompt answered after the reset, before you `send`; if not, handle the prompt as usual. |
