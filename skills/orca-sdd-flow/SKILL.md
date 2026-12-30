@@ -39,7 +39,7 @@ A hypothesis is presented as one. If a decision depends on it, it becomes a rese
 
 ## Phase 1: Research (before the spec)
 - Run `brainstorming` with the user.
-- For each independent open question, start one read-only worker from the research template. It runs once, in a new session, with no review rounds. Keep each question narrow. Independent questions can run in parallel; start with at most two workers per agent running at a time.
+- For each independent open question, start one read-only worker from the research template. It runs once, in a new session, with no review rounds. A correction, a retry or a follow-up question on the same material goes by `send` to that same worker. Keep each question narrow. Independent questions can run in parallel; start with at most two workers per agent running at a time.
 - When a question needs many web pages, split it: an extraction worker fetches the pages and writes a size-limited extract, then a research worker judges only that extract.
 - Research workers may read public web pages and APIs by default. Devices, private hosts, logged-in CLIs and tokens in the environment are your call per dispatch: grant one only when the question needs it, naming the exact host, CLI or variable and what the worker may do. Ask the user first if the access could change something, cost money, touch production or send private data to a third party, or if you are unsure.
 - The plan workspace does not exist yet. Research reports go to the project's planning-notes directory (for example a gitignored `docs/superpowers/research/`) or a path the user names. Keep model choices and approvals there too. Once the ledger exists, copy those into it and link the reports.
