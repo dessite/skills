@@ -102,7 +102,7 @@ Assume the models of one agent share one usage pool, so switching models within 
 - Waiting ends when the limit resets, when the user writes that they reset it by hand, or when the user names a model with its own pool.
 - After a reset, reopen the stopped worker with `send` and tell it to continue. Codex and Antigravity workers do not resume on their own. If a reopened Antigravity conversation still fails with 429 after the reset, start a new worker with the cold-start variant.
 - While waiting, the coordinator never moves to a weaker model, never takes a seat itself, and never lets a reviewer share the implementer's model.
-- Before any `worker-stop`, also of a worker that looks redundant, read what the worker already has: report file, scratch folder, `worker-read`.
+- Finished workers close on their own. Use `worker-stop` only for one that is stuck or redundant while still running, and first read what it already has: report file, scratch folder, `worker-read`.
 
 ### Commands
 `<model flags>` = the exact flags from the ledger for that agent and role, or nothing for the agent's default.
