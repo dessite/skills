@@ -142,7 +142,7 @@ After a context reset, resume from the ledger and `git log`, never from memory.
 
 ## Test commands and sandboxes
 Once per project, during the pre-flight scan, find out which documented test commands open sockets: fake servers, brokers, HTTP or MQTT on 127.0.0.1, anything on loopback. That includes a full suite that contains such tests. List those commands in the ledger.
-- **Antigravity:** its sandbox blocks loopback (tests hang) and DNS (`curl` exits 6; `gh` and `npm view` fail). Every listed test command and every command that needs the network runs with `BypassSandbox=true` and a timeout. The user approves this once, before the first such dispatch, research included, and the approval goes in the ledger. Everything else stays inside the sandbox.
+- **Antigravity:** its sandbox blocks loopback (tests hang) and can block DNS (`curl` exits 6; `gh` and `npm view` fail). Every listed test command and every command that needs the network runs with `BypassSandbox=true` and a timeout. The user approves this once, before the first such dispatch, research included, and the approval goes in the ledger. Everything else stays inside the sandbox.
 - **Codex:** listed test commands and every command that needs the network, research included, need the network permission in its sandbox profile, or the user's approval. Warn the user before dispatching. Its sandbox may also ask for approval on `git add`/`commit` in the worktree.
 - **Every agent:** every test command carries a timeout (e.g. `ctest --timeout 600`), so a hang ends as a failure instead of a long wait.
 
@@ -155,5 +155,6 @@ Once per project, during the pre-flight scan, find out which documented test com
 | Full suite hangs under parallel runs | Run it serially if the project says so, and put the exact commands in every implementer dispatch. |
 | Worker spawned its own reviewer | Flag it as a defect. Review comes only from coordinator-dispatched seats. |
 | One worker reports a missing capability ("no network") | Check this skill and the other workers' results before telling the user. It is often only that worker's sandbox. |
-| Antigravity worker stays silent after `orchestration deny` | The turn was interrupted and Orca holds mail behind a prompt it still sees as open. `worker-stop`, then start a new worker. |
-| Antigravity suddenly asks permission for routine commands | Can be a used-up quota: its safety check calls the model, and a 429 becomes a prompt. Leave the prompt open and look for 429 in `worker-read`. If it is there, follow "Usage limits"; if not, handle the prompt as usual. |
+| Antigravity worker stays silent after `orchestration deny` | Check `worker-show`. If it still reports an open prompt, mail is held behind it: `worker-stop`, confirm the worker has stopped, then start a new one and say in its dispatch what was denied. |
+| Antigravity suddenly asks permission for routine commands | Can be a used-up quota: its safety check calls the model, and a 429 becomes a prompt. Leave the prompt open and look for 429 in `worker-read`. If it is there, follow "Usage limits" and get the prompt answered after the reset, before you `send`; if not, handle the prompt as usual. |
+| `send` receipt says `started_fresh` | The worker lost its earlier context. Send it the original dispatch path and, for a fix round, the cold-start lines. |
